@@ -114,4 +114,38 @@ public class FitnessApiService(HttpClient http)
     {
         return await http.GetFromJsonAsync<StatisticsDto>("api/statistics");
     }
+
+    public async Task<List<GoalDto>> GetGoalsAsync()
+    {
+        return await http.GetFromJsonAsync<List<GoalDto>>("api/goals") ?? [];
+    }
+
+    public async Task<bool> CreateGoalAsync(GoalRequest request)
+    {
+        var response = await http.PostAsJsonAsync("api/goals", request);
+        return response.IsSuccessStatusCode;
+    }
+
+    public async Task<bool> UpdateGoalAsync(int id, GoalRequest request)
+    {
+        var response = await http.PutAsJsonAsync($"api/goals/{id}", request);
+        return response.IsSuccessStatusCode;
+    }
+
+    public async Task<bool> UpdateGoalProgressAsync(
+        int id,
+        GoalProgressRequest request)
+    {
+        var response = await http.PutAsJsonAsync(
+            $"api/goals/{id}/progress",
+            request);
+
+        return response.IsSuccessStatusCode;
+    }
+
+    public async Task<bool> DeleteGoalAsync(int id)
+    {
+        var response = await http.DeleteAsync($"api/goals/{id}");
+        return response.IsSuccessStatusCode;
+    }
 }

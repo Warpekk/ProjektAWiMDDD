@@ -227,6 +227,9 @@ namespace ProjektAWiMDDD.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<decimal>("CurrentValue")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<DateTime?>("Deadline")
                         .HasColumnType("datetime2");
 

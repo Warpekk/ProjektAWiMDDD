@@ -12,6 +12,7 @@ namespace ProjektAWiMDDD.Models
         public Exercise? Exercise { get; set; }
         public string Description { get; set; } = "";
         public decimal TargetValue { get; set; }
+        public decimal CurrentValue { get; set; }
         public DateTime? Deadline { get; set; }
         public bool IsAchieved { get; set; }
     }
