@@ -263,6 +263,31 @@ namespace ProjektAWiMDDD.Migrations
                     b.ToTable("Goals");
                 });
 
+            modelBuilder.Entity("ProjektAWiMDDD.Models.GoalProgressHistory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("GoalId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("RecordedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("Value")
+                        .HasPrecision(8, 2)
+                        .HasColumnType("decimal(8,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GoalId");
+
+                    b.ToTable("GoalProgressHistory");
+                });
+
             modelBuilder.Entity("ProjektAWiMDDD.Models.PlanExercise", b =>
                 {
                     b.Property<int>("Id")
@@ -566,6 +591,17 @@ namespace ProjektAWiMDDD.Migrations
                     b.Navigation("Exercise");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("ProjektAWiMDDD.Models.GoalProgressHistory", b =>
+                {
+                    b.HasOne("ProjektAWiMDDD.Models.Goal", "Goal")
+                        .WithMany()
+                        .HasForeignKey("GoalId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Goal");
                 });
 
             modelBuilder.Entity("ProjektAWiMDDD.Models.PlanExercise", b =>

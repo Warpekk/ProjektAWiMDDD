@@ -146,6 +146,17 @@ namespace ProjektAWiMDDD.Controllers
             _db.Goals.Add(goal);
             await _db.SaveChangesAsync();
 
+            var initialValue = await CalculateCurrentValue(goal, userId);
+
+            _db.GoalProgressHistory.Add(new GoalProgressHistory
+            {
+                GoalId = goal.Id,
+                Value = initialValue,
+                RecordedAt = DateTime.UtcNow
+            });
+
+            await _db.SaveChangesAsync();
+
             return CreatedAtAction(
                 nameof(GetById),
                 new { id = goal.Id },
@@ -203,6 +214,15 @@ namespace ProjektAWiMDDD.Controllers
             goal.IsAchieved = false;
 
             await _db.SaveChangesAsync();
+            _db.GoalProgressHistory.Add(new GoalProgressHistory
+            {
+                GoalId = goal.Id,
+                Value = goal.CurrentValue,
+                RecordedAt = DateTime.UtcNow
+            });
+
+            await _db.SaveChangesAsync();
+
             return NoContent();
         }
 
@@ -227,6 +247,15 @@ namespace ProjektAWiMDDD.Controllers
 
             goal.CurrentValue = request.CurrentValue;
             goal.IsAchieved = IsGoalAchieved(goal.Type, request.CurrentValue, goal.TargetValue);
+
+            var currentValue = await CalculateCurrentValue(goal, userId);
+
+            _db.GoalProgressHistory.Add(new GoalProgressHistory
+            {
+                GoalId = goal.Id,
+                Value = currentValue,
+                RecordedAt = DateTime.UtcNow
+            });
 
             await _db.SaveChangesAsync();
             return NoContent();

@@ -1,9 +1,10 @@
-﻿using System.Security.Claims;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ProjektAWiMDDD.Data;
 using ProjektAWiMDDD.Dtos;
+using ProjektAWiMDDD.Models.Enums;
+using System.Security.Claims;
 
 namespace ProjektAWiMDDD.Controllers
 {
@@ -121,6 +122,133 @@ namespace ProjektAWiMDDD.Controllers
                 .Take(10)
                 .ToList();
 
+            var goals = await db.Goals
+                            .AsNoTracking()
+                            .Include(g => g.Exercise)
+                            .Where(g => g.UserId == userId)
+                            .OrderBy(g => g.Deadline)
+                            .ToListAsync();
+
+            var today = DateTime.UtcNow.Date;
+            var monday = today.AddDays(
+                -(((int)today.DayOfWeek + 6) % 7));
+            var nextMonday = monday.AddDays(7);
+
+            var goalResults = new List<GoalProgressStatisticsDto>();
+
+            foreach (var goal in goals)
+            {
+                decimal currentValue;
+
+                switch (goal.Type)
+                {
+                    case GoalType.ExerciseWeight:
+                        currentValue = goal.ExerciseId.HasValue
+                            ? await db.WorkoutSets
+                                .Where(s =>
+                                    s.ExerciseId == goal.ExerciseId.Value &&
+                                    s.WorkoutSession.UserId == userId &&
+                                    s.WorkoutSession.DurationMinutes != null)
+                                .Select(s => (decimal?)s.Weight)
+                                .MaxAsync() ?? 0m
+                            : 0m;
+                        break;
+
+                    case GoalType.WorkoutsPerWeek:
+                        currentValue = await db.WorkoutSessions
+                            .CountAsync(s =>
+                                s.UserId == userId &&
+                                s.DurationMinutes != null &&
+                                s.Date >= monday &&
+                                s.Date < nextMonday);
+                        break;
+
+                    case GoalType.BodyWeight:
+                    case GoalType.Custom:
+                    default:
+                        currentValue = goal.CurrentValue;
+                        break;
+                }
+
+                var isAchieved = goal.Type == GoalType.BodyWeight
+                    ? currentValue <= goal.TargetValue
+                    : currentValue >= goal.TargetValue;
+
+                decimal progress = 0;
+
+                if (currentValue > 0 && goal.TargetValue > 0)
+                {
+                    progress = goal.Type == GoalType.BodyWeight
+                        ? goal.TargetValue / currentValue * 100m
+                        : currentValue / goal.TargetValue * 100m;
+                }
+
+                progress = Math.Round(Math.Clamp(progress, 0m, 100m), 1);
+
+                var isOverdue =
+                    !isAchieved &&
+                    goal.Deadline.HasValue &&
+                    goal.Deadline.Value.Date < today;
+
+                var history = await db.GoalProgressHistory
+                    .AsNoTracking()
+                    .Where(h => h.GoalId == goal.Id)
+                    .OrderBy(h => h.RecordedAt)
+                    .Select(h => new GoalHistoryPointDto(
+                        h.Value,
+                        h.RecordedAt
+                    ))
+                    .ToListAsync();
+
+                goalResults.Add(new GoalProgressStatisticsDto(
+                    goal.Id,
+                    goal.Description,
+                    goal.Type.ToString(),
+                    goal.Exercise?.Name,
+                    currentValue,
+                    goal.TargetValue,
+                    progress,
+                    goal.Deadline,
+                    isAchieved,
+                    isOverdue,
+                    history
+                ));
+            }
+
+            var totalGoals = goalResults.Count;
+            var achievedGoals = goalResults.Count(g => g.IsAchieved);
+            var activeGoals = totalGoals - achievedGoals;
+            var overdueGoals = goalResults.Count(g => g.IsOverdue);
+
+            var averageProgress = totalGoals > 0
+                ? Math.Round(goalResults.Average(g => g.ProgressPercent), 1)
+                : 0m;
+
+            var completionRate = totalGoals > 0
+                ? Math.Round((decimal)achievedGoals / totalGoals * 100m, 1)
+                : 0m;
+
+            var categories = goalResults
+                .GroupBy(g => g.Type)
+                .Select(g => new GoalCategoryStatisticsDto(
+                    g.Key,
+                    g.Count(),
+                    g.Count(x => x.IsAchieved)
+                ))
+                .OrderByDescending(g => g.Total)
+                .ToList();
+
+            var goalStatistics = new GoalStatisticsDto(
+                totalGoals,
+                achievedGoals,
+                activeGoals,
+                overdueGoals,
+                averageProgress,
+                completionRate,
+                categories,
+                goalResults
+            );
+
             var result = new StatisticsDto(
                 totalWorkouts,
                 totalDuration,
@@ -133,8 +261,10 @@ namespace ProjektAWiMDDD.Controllers
                 monthlyStatistics,
                 muscleGroupStatistics,
                 topExercises,
-                exerciseRecords
+                exerciseRecords,
+                goalStatistics
             );
+
 
             return Ok(result);
         }

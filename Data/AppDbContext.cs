@@ -17,6 +17,7 @@ namespace ProjektAWiMDDD.Data
         public DbSet<WorkoutSet> WorkoutSets => Set<WorkoutSet>();
         public DbSet<Goal> Goals => Set<Goal>();
         public DbSet<WorkoutSessionExercise> WorkoutSessionExercises { get; set; }
+        public DbSet<GoalProgressHistory> GoalProgressHistory => Set<GoalProgressHistory>();
 
         protected override void OnModelCreating(ModelBuilder b)
         {
@@ -57,6 +58,14 @@ namespace ProjektAWiMDDD.Data
                 .Property(e => e.PlannedWeight)
                 .HasPrecision(7, 2);
 
+            b.Entity<GoalProgressHistory>()
+                .Property(x => x.Value)
+                .HasPrecision(8, 2);
+            b.Entity<GoalProgressHistory>()
+                .HasOne(x => x.Goal)
+                .WithMany()
+                .HasForeignKey(x => x.GoalId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }
