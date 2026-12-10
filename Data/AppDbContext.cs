@@ -35,14 +35,6 @@ namespace ProjektAWiMDDD.Data
                                     .OnDelete(DeleteBehavior.Restrict);
             b.Entity<Goal>().HasOne(g => g.Exercise).WithMany().OnDelete(DeleteBehavior.Restrict);
 
-            //Przykładowe dane na start
-            b.Entity<Exercise>().HasData(
-                new Exercise { Id = 1, Name = "Wyciskanie sztangi leżąc", MuscleGroup = MuscleGroup.Chest, Equipment = "Sztanga" },
-                new Exercise { Id = 2, Name = "Przysiad ze sztangą", MuscleGroup = MuscleGroup.Legs, Equipment = "Sztanga" },
-                new Exercise { Id = 3, Name = "Martwy ciąg", MuscleGroup = MuscleGroup.Back, Equipment = "Sztanga" },
-                new Exercise { Id = 4, Name = "Podciąganie na drążku", MuscleGroup = MuscleGroup.Back, Equipment = "Drążek" },
-                new Exercise { Id = 5, Name = "Plank", MuscleGroup = MuscleGroup.Core }
-            );
             b.Entity<WorkoutSessionExercise>()
                 .HasOne(e => e.WorkoutSession)
                 .WithMany(s => s.Exercises)

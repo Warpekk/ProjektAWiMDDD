@@ -5,12 +5,20 @@
     <div class="container">
         <a class="navbar-brand" href="/">ProjektAWiMDDD</a>
         <div class="navbar-nav me-auto">
+
             <a class="nav-link" href="/exercises">Baza ćwiczeń</a>
             <a class="nav-link" href="/training-plans">Plany treningowe</a>
             <a class="nav-link" href="workout-sessions">Moje treningi</a>
             <a class="nav-link" href="/workout-session">Rozpocznij trening</a>
             <a class="nav-link" href="/statistics">Statystyki</a>
             <a class="nav-link" href="/goals">Cele treningowe</a>
+            <AuthorizeView Roles="Admin">
+                <Authorized>
+                    <a class="nav-link" href="/admin/exercises">
+                        Panel administratora
+                    </a>
+                </Authorized>
+            </AuthorizeView>
         </div>
 
         <div class="navbar-nav ms-auto align-items-center">
