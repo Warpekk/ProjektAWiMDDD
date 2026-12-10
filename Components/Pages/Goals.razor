@@ -1,0 +1,410 @@
+﻿@page "/goals"
+@rendermode InteractiveServer
+
+@using Microsoft.AspNetCore.Components.Authorization
+@using ProjektAWiMDDD.Dtos
+@using ProjektAWiMDDD.Models.Enums
+@using ProjektAWiMDDD.Services
+
+@inject FitnessApiService Api
+@inject AuthenticationStateProvider AuthStateProvider
+
+<PageTitle>Cele treningowe - FitPlanner</PageTitle>
+
+<h3 class="mb-3">Cele treningowe</h3>
+
+@if (!isAuthenticated)
+{
+    <div class="alert alert-warning">
+        Zaloguj się, aby zarządzać swoimi celami.
+        <a href="/login" class="btn btn-primary btn-sm ms-2">Zaloguj się</a>
+    </div>
+}
+else
+{
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="alert alert-danger">@errorMessage</div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(successMessage))
+    {
+        <div class="alert alert-success">@successMessage</div>
+    }
+
+    <div class="card p-3 mb-4">
+        <h5>Dodaj nowy cel</h5>
+
+        <EditForm Model="newGoal"
+                  OnValidSubmit="CreateGoalAsync"
+                  FormName="CreateGoalForm">
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" />
+
+            <div class="mb-3">
+                <label class="form-label">Rodzaj celu</label>
+                <InputSelect class="form-select" @bind-Value="newGoal.Type">
+                    @foreach (GoalType type in Enum.GetValues<GoalType>())
+                    {
+                        <option value="@type">@GetTypeName(type)</option>
+                    }
+                </InputSelect>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Opis celu</label>
+                <InputText class="form-control"
+                           @bind-Value="newGoal.Description" />
+                <ValidationMessage For="@(() => newGoal.Description)"
+                                   class="text-danger" />
+            </div>
+
+            @if (newGoal.Type == GoalType.ExerciseWeight)
+            {
+                <div class="mb-3">
+                    <label class="form-label">Ćwiczenie</label>
+                    <InputSelect class="form-select"
+                                 @bind-Value="selectedExerciseId">
+                        <option value="0">Wybierz ćwiczenie</option>
+                        @foreach (var exercise in exercises)
+                        {
+                            <option value="@exercise.Id">@exercise.Name</option>
+                        }
+                    </InputSelect>
+                </div>
+            }
+
+            <div class="row">
+                @if (newGoal.Type == GoalType.BodyWeight ||
+                     newGoal.Type == GoalType.Custom)
+                {
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Aktualna wartość</label>
+                        <InputNumber class="form-control"
+                                     @bind-Value="newGoal.CurrentValue" />
+                    </div>
+                }
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">
+                        @TargetLabel
+                    </label>
+                    <InputNumber class="form-control"
+                                 @bind-Value="newGoal.TargetValue" />
+                    <ValidationMessage For="@(() => newGoal.TargetValue)"
+                                       class="text-danger" />
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Termin realizacji (opcjonalnie)</label>
+                <InputDate class="form-control"
+                           @bind-Value="newGoal.Deadline" />
+            </div>
+
+            <button type="submit"
+                    class="btn btn-success"
+                    disabled="@isSubmitting">
+                @(isSubmitting ? "Zapisywanie..." : "Dodaj cel")
+            </button>
+        </EditForm>
+    </div>
+
+    <h5 class="mb-3">Moje cele</h5>
+
+    @if (isLoading)
+    {
+        <p><em>Ładowanie celów...</em></p>
+    }
+    else if (goals.Count == 0)
+    {
+        <div class="alert alert-info">
+            Nie masz jeszcze żadnych celów. Dodaj pierwszy cel powyżej.
+        </div>
+    }
+    else
+    {
+        @foreach (var goal in goals)
+        {
+            <div class="card p-3 mb-3">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h5 class="mb-1">@goal.Description</h5>
+                        <span class="badge bg-secondary">
+                            @GetTypeName(goal.Type)
+                        </span>
+                        @if (!string.IsNullOrWhiteSpace(goal.ExerciseName))
+                        {
+                            <span class="text-muted ms-2">
+                                @goal.ExerciseName
+                            </span>
+                        }
+                    </div>
+
+                    @if (goal.IsAchieved)
+                    {
+                        <span class="badge bg-success">Zrealizowany</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-primary">W trakcie</span>
+                    }
+                </div>
+
+                <div class="mt-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>
+                            @goal.CurrentValue.ToString("0.##")
+                            / @goal.TargetValue.ToString("0.##")
+                            @GetUnit(goal.Type)
+                        </span>
+                        <strong>@goal.ProgressPercent%</strong>
+                    </div>
+
+                    <div class="progress" style="height: 18px;">
+                        <div class="progress-bar @(goal.IsAchieved ? "bg-success" : "")"
+                             role="progressbar"
+                             style="width: @goal.ProgressPercent.ToString(
+                                 System.Globalization.CultureInfo.InvariantCulture)%"
+                             aria-valuenow="@goal.ProgressPercent"
+                             aria-valuemin="0"
+                             aria-valuemax="100">
+                        </div>
+                    </div>
+                </div>
+
+                @if (goal.Deadline.HasValue)
+                {
+                    <p class="text-muted mt-2 mb-1">
+                        Termin: @goal.Deadline.Value.ToString("dd.MM.yyyy")
+                    </p>
+                }
+
+                @if (goal.Type == GoalType.BodyWeight ||
+                     goal.Type == GoalType.Custom)
+                {
+                    <div class="mt-3">
+                        <label class="form-label">Aktualizuj postęp</label>
+                        <div class="input-group">
+                            <InputNumber class="form-control"
+                                         @bind-Value="progressValues[goal.Id]" />
+                            <button class="btn btn-outline-primary"
+                                    @onclick="() => UpdateProgressAsync(goal.Id)">
+                                Zapisz
+                            </button>
+                        </div>
+                    </div>
+                }
+
+                <div class="text-end mt-3">
+                    <button class="btn btn-outline-danger btn-sm"
+                            @onclick="() => DeleteGoalAsync(goal.Id)">
+                        Usuń cel
+                    </button>
+                </div>
+            </div>
+        }
+    }
+}
+
+@code {
+    private bool isAuthenticated;
+    private bool isLoading = true;
+    private bool isSubmitting;
+
+    private string? errorMessage;
+    private string? successMessage;
+
+    private List<GoalDto> goals = [];
+    private List<ExerciseDto> exercises = [];
+
+    private Dictionary<int, decimal> progressValues = [];
+
+    private int selectedExerciseId;
+
+    private GoalRequest newGoal = new()
+    {
+        Type = GoalType.ExerciseWeight,
+        Description = "",
+        TargetValue = 100
+    };
+
+    private string TargetLabel => newGoal.Type switch
+    {
+        GoalType.BodyWeight => "Docelowa masa ciała (kg)",
+        GoalType.ExerciseWeight => "Docelowy ciężar (kg)",
+        GoalType.WorkoutsPerWeek => "Treningi w tygodniu",
+        _ => "Wartość docelowa"
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        isAuthenticated = authState.User.Identity?.IsAuthenticated == true;
+
+        if (!isAuthenticated)
+        {
+            isLoading = false;
+            return;
+        }
+
+        try
+        {
+            exercises = await Api.GetExercisesAsync();
+            await LoadGoalsAsync();
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Nie udało się połączyć z API.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task LoadGoalsAsync()
+    {
+        goals = await Api.GetGoalsAsync();
+
+        progressValues = goals.ToDictionary(
+            g => g.Id,
+            g => g.CurrentValue);
+    }
+
+    private async Task CreateGoalAsync()
+    {
+        errorMessage = null;
+        successMessage = null;
+
+        if (newGoal.Type == GoalType.ExerciseWeight)
+        {
+            if (selectedExerciseId <= 0)
+            {
+                errorMessage = "Wybierz ćwiczenie.";
+                return;
+            }
+
+            newGoal.ExerciseId = selectedExerciseId;
+        }
+        else
+        {
+            newGoal.ExerciseId = null;
+        }
+
+        if (newGoal.Type == GoalType.WorkoutsPerWeek &&
+            (newGoal.TargetValue < 1 || newGoal.TargetValue > 7))
+        {
+            errorMessage = "Liczba treningów w tygodniu musi wynosić od 1 do 7.";
+            return;
+        }
+
+        isSubmitting = true;
+
+        try
+        {
+            var success = await Api.CreateGoalAsync(newGoal);
+
+            if (success)
+            {
+                successMessage = "Dodano nowy cel.";
+                newGoal = new GoalRequest
+                {
+                    Type = GoalType.ExerciseWeight,
+                    Description = "",
+                    TargetValue = 100
+                };
+                selectedExerciseId = 0;
+
+                await LoadGoalsAsync();
+            }
+            else
+            {
+                errorMessage = "Nie udało się dodać celu.";
+            }
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Błąd połączenia z API.";
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
+
+    private async Task UpdateProgressAsync(int id)
+    {
+        errorMessage = null;
+        successMessage = null;
+
+        if (!progressValues.TryGetValue(id, out var value) || value < 0)
+        {
+            errorMessage = "Podaj poprawną wartość.";
+            return;
+        }
+
+        try
+        {
+            var success = await Api.UpdateGoalProgressAsync(
+                id,
+                new GoalProgressRequest { CurrentValue = value });
+
+            if (success)
+            {
+                successMessage = "Zaktualizowano postęp celu.";
+                await LoadGoalsAsync();
+            }
+            else
+            {
+                errorMessage = "Nie udało się zaktualizować postępu.";
+            }
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Błąd połączenia z API.";
+        }
+    }
+
+    private async Task DeleteGoalAsync(int id)
+    {
+        errorMessage = null;
+        successMessage = null;
+
+        try
+        {
+            var success = await Api.DeleteGoalAsync(id);
+
+            if (success)
+            {
+                successMessage = "Usunięto cel.";
+                await LoadGoalsAsync();
+            }
+            else
+            {
+                errorMessage = "Nie udało się usunąć celu.";
+            }
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Błąd połączenia z API.";
+        }
+    }
+
+    private static string GetTypeName(GoalType type) => type switch
+    {
+        GoalType.BodyWeight => "Masa ciała",
+        GoalType.ExerciseWeight => "Ciężar w ćwiczeniu",
+        GoalType.WorkoutsPerWeek => "Treningi tygodniowo",
+        GoalType.Custom => "Cel własny",
+        _ => type.ToString()
+    };
+
+    private static string GetUnit(GoalType type) => type switch
+    {
+        GoalType.BodyWeight => "kg",
+        GoalType.ExerciseWeight => "kg",
+        GoalType.WorkoutsPerWeek => "treningów",
+        _ => ""
+    };
+}

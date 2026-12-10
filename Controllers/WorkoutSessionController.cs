@@ -1,11 +1,12 @@
 ﻿
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ProjektAWiMDDD.Data;
 using ProjektAWiMDDD.Dtos;
 using ProjektAWiMDDD.Models;
+using ProjektAWiMDDD.Models.Enums;
+using System.Security.Claims;
 
 namespace ProjektAWiMDDD.Controllers
 {
@@ -310,6 +311,63 @@ namespace ProjektAWiMDDD.Controllers
             );
 
             session.DurationMinutes = Math.Max(0, duration);
+
+            await db.SaveChangesAsync();
+
+            var goals = await db.Goals
+    .Where(g =>
+        g.UserId == userId &&
+        (g.Type == GoalType.ExerciseWeight ||
+         g.Type == GoalType.WorkoutsPerWeek))
+    .ToListAsync();
+
+            var today = DateTime.UtcNow.Date;
+            var monday = today.AddDays(-(((int)today.DayOfWeek + 6) % 7));
+            var nextMonday = monday.AddDays(7);
+
+            foreach (var goal in goals)
+            {
+                decimal currentValue = 0;
+
+                if (goal.Type == GoalType.ExerciseWeight)
+                {
+                    if (goal.ExerciseId.HasValue)
+                    {
+                        currentValue = await db.WorkoutSets
+                            .Where(s =>
+                                s.ExerciseId == goal.ExerciseId.Value &&
+                                s.WorkoutSession.UserId == userId &&
+                                s.WorkoutSession.DurationMinutes != null)
+                            .Select(s => (decimal?)s.Weight)
+                            .MaxAsync() ?? 0m;
+                    }
+                }
+                else if (goal.Type == GoalType.WorkoutsPerWeek)
+                {
+                    currentValue = await db.WorkoutSessions
+                        .CountAsync(s =>
+                            s.UserId == userId &&
+                            s.DurationMinutes != null &&
+                            s.Date >= monday &&
+                            s.Date < nextMonday);
+                }
+
+                var lastValue = await db.GoalProgressHistory
+                    .Where(h => h.GoalId == goal.Id)
+                    .OrderByDescending(h => h.RecordedAt)
+                    .Select(h => (decimal?)h.Value)
+                    .FirstOrDefaultAsync();
+
+                if (lastValue != currentValue)
+                {
+                    db.GoalProgressHistory.Add(new GoalProgressHistory
+                    {
+                        GoalId = goal.Id,
+                        Value = currentValue,
+                        RecordedAt = DateTime.UtcNow
+                    });
+                }
+            }
 
             await db.SaveChangesAsync();
 

@@ -12,7 +12,8 @@
         List<MonthlyStatisticsDto> MonthlyStatistics,
         List<MuscleGroupStatisticsDto> MuscleGroupStatistics,
         List<TopExerciseStatisticsDto> TopExercises,
-        List<ExerciseRecordDto> ExerciseRecords
+        List<ExerciseRecordDto> ExerciseRecords,
+        GoalStatisticsDto GoalStatistics
     );
 
     public record MonthlyStatisticsDto(
@@ -36,5 +37,41 @@
     public record ExerciseRecordDto(
         string ExerciseName,
         decimal MaxWeight
+    );
+
+    public record GoalStatisticsDto(
+        int TotalGoals,
+        int AchievedGoals,
+        int ActiveGoals,
+        int OverdueGoals,
+        decimal AverageProgress,
+        decimal CompletionRate,
+        List<GoalCategoryStatisticsDto> Categories,
+        List<GoalProgressStatisticsDto> Goals
+    );
+
+    public record GoalCategoryStatisticsDto(
+        string Category,
+        int Total,
+        int Achieved
+    );
+
+    public record GoalProgressStatisticsDto(
+        int GoalId,
+        string Description,
+        string Type,
+        string? ExerciseName,
+        decimal CurrentValue,
+        decimal TargetValue,
+        decimal ProgressPercent,
+        DateTime? Deadline,
+        bool IsAchieved,
+        bool IsOverdue,
+        List<GoalHistoryPointDto> History
+    );
+
+    public record GoalHistoryPointDto(
+        decimal Value,
+        DateTime RecordedAt
     );
 }
