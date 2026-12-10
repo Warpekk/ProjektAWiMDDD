@@ -1,0 +1,266 @@
+[
+  {
+    "name": "Wyciskanie sztangi na ławce poziomej",
+    "description": "Ćwiczenie wielostawowe rozwijające mięśnie klatki piersiowej, triceps i przednią część barków.",
+    "muscleGroup": "Chest",
+    "equipment": "Sztanga, ławka pozioma"
+  },
+  {
+    "name": "Wyciskanie hantli na ławce skośnej",
+    "description": "Ćwiczenie rozwijające górną część mięśni klatki piersiowej.",
+    "muscleGroup": "Chest",
+    "equipment": "Hantle, ławka skośna"
+  },
+  {
+    "name": "Rozpiętki z hantlami",
+    "description": "Ćwiczenie izolowane angażujące mięśnie klatki piersiowej.",
+    "muscleGroup": "Chest",
+    "equipment": "Hantle, ławka"
+  },
+  {
+    "name": "Pompki klasyczne",
+    "description": "Ćwiczenie z masą własnego ciała angażujące klatkę piersiową, triceps i barki.",
+    "muscleGroup": "Chest",
+    "equipment": "Masa własnego ciała"
+  },
+  {
+    "name": "Rozpiętki na bramie",
+    "description": "Ćwiczenie izolowane wykonywane na wyciągach, rozwijające mięśnie klatki piersiowej.",
+    "muscleGroup": "Chest",
+    "equipment": "Bramka wyciągowa"
+  },
+  {
+    "name": "Podciąganie na drążku",
+    "description": "Ćwiczenie angażujące mięśnie najszersze grzbietu, bicepsy i mięśnie ramion.",
+    "muscleGroup": "Back",
+    "equipment": "Drążek"
+  },
+  {
+    "name": "Ściąganie drążka wyciągu górnego",
+    "description": "Ćwiczenie rozwijające mięśnie najszersze grzbietu.",
+    "muscleGroup": "Back",
+    "equipment": "Wyciąg górny"
+  },
+  {
+    "name": "Wiosłowanie sztangą",
+    "description": "Ćwiczenie wielostawowe wzmacniające mięśnie pleców.",
+    "muscleGroup": "Back",
+    "equipment": "Sztanga"
+  },
+  {
+    "name": "Wiosłowanie hantlem w opadzie",
+    "description": "Ćwiczenie jednostronne angażujące mięśnie pleców.",
+    "muscleGroup": "Back",
+    "equipment": "Hantel, ławka"
+  },
+  {
+    "name": "Martwy ciąg",
+    "description": "Ćwiczenie wielostawowe angażujące mięśnie pleców, pośladków i tylnej części ud.",
+    "muscleGroup": "Back",
+    "equipment": "Sztanga"
+  },
+  {
+    "name": "Przysiady ze sztangą",
+    "description": "Ćwiczenie wielostawowe rozwijające mięśnie ud i pośladków.",
+    "muscleGroup": "Legs",
+    "equipment": "Sztanga, stojaki"
+  },
+  {
+    "name": "Wypychanie ciężaru na suwnicy",
+    "description": "Ćwiczenie wzmacniające mięśnie czworogłowe ud i pośladki.",
+    "muscleGroup": "Legs",
+    "equipment": "Suwnica"
+  },
+  {
+    "name": "Prostowanie nóg na maszynie",
+    "description": "Ćwiczenie izolowane rozwijające mięśnie czworogłowe ud.",
+    "muscleGroup": "Legs",
+    "equipment": "Maszyna do prostowania nóg"
+  },
+  {
+    "name": "Uginanie nóg na maszynie",
+    "description": "Ćwiczenie izolowane angażujące mięśnie dwugłowe ud.",
+    "muscleGroup": "Legs",
+    "equipment": "Maszyna do uginania nóg"
+  },
+  {
+    "name": "Wykroki z hantlami",
+    "description": "Ćwiczenie jednostronne rozwijające mięśnie ud i pośladków.",
+    "muscleGroup": "Legs",
+    "equipment": "Hantle"
+  },
+  {
+    "name": "Wypychanie bioder ze sztangą",
+    "description": "Ćwiczenie ukierunkowane na rozwój mięśni pośladkowych.",
+    "muscleGroup": "Legs",
+    "equipment": "Sztanga, ławka"
+  },
+  {
+    "name": "Wspięcia na palce stojąc",
+    "description": "Ćwiczenie wzmacniające mięśnie łydek.",
+    "muscleGroup": "Legs",
+    "equipment": "Maszyna lub hantle"
+  },
+  {
+    "name": "Wyciskanie hantli nad głowę",
+    "description": "Ćwiczenie rozwijające mięśnie naramienne i triceps.",
+    "muscleGroup": "Shoulders",
+    "equipment": "Hantle"
+  },
+  {
+    "name": "Unoszenie hantli bokiem",
+    "description": "Ćwiczenie izolowane angażujące boczną część mięśni naramiennych.",
+    "muscleGroup": "Shoulders",
+    "equipment": "Hantle"
+  },
+  {
+    "name": "Unoszenie hantli przodem",
+    "description": "Ćwiczenie izolowane angażujące przednią część mięśni naramiennych.",
+    "muscleGroup": "Shoulders",
+    "equipment": "Hantle"
+  },
+  {
+    "name": "Przyciąganie linki do twarzy",
+    "description": "Ćwiczenie wzmacniające tylną część barków i górne partie pleców.",
+    "muscleGroup": "Shoulders",
+    "equipment": "Wyciąg, lina"
+  },
+  {
+    "name": "Wyciskanie Arnolda",
+    "description": "Ćwiczenie barków wykonywane hantlami z rotacją ramion.",
+    "muscleGroup": "Shoulders",
+    "equipment": "Hantle"
+  },
+  {
+    "name": "Uginanie ramion ze sztangą",
+    "description": "Ćwiczenie izolowane rozwijające mięśnie dwugłowe ramion.",
+    "muscleGroup": "Arms",
+    "equipment": "Sztanga"
+  },
+  {
+    "name": "Uginanie ramion z hantlami",
+    "description": "Ćwiczenie wzmacniające bicepsy.",
+    "muscleGroup": "Arms",
+    "equipment": "Hantle"
+  },
+  {
+    "name": "Uginanie młotkowe",
+    "description": "Ćwiczenie angażujące bicepsy i mięśnie ramienno-promieniowe.",
+    "muscleGroup": "Arms",
+    "equipment": "Hantle"
+  },
+  {
+    "name": "Prostowanie ramion na wyciągu",
+    "description": "Ćwiczenie izolowane rozwijające mięśnie trójgłowe ramion.",
+    "muscleGroup": "Arms",
+    "equipment": "Wyciąg, lina"
+  },
+  {
+    "name": "Wyciskanie francuskie",
+    "description": "Ćwiczenie izolowane angażujące mięśnie trójgłowe ramion.",
+    "muscleGroup": "Arms",
+    "equipment": "Sztanga łamana lub hantle"
+  },
+  {
+    "name": "Pompki na poręczach",
+    "description": "Ćwiczenie z masą własnego ciała angażujące tricepsy i klatkę piersiową.",
+    "muscleGroup": "Arms",
+    "equipment": "Poręcze"
+  },
+  {
+    "name": "Deska",
+    "description": "Ćwiczenie izometryczne wzmacniające mięśnie brzucha i stabilizujące tułów.",
+    "muscleGroup": "Core",
+    "equipment": "Masa własnego ciała"
+  },
+  {
+    "name": "Brzuszki",
+    "description": "Ćwiczenie angażujące mięśnie proste brzucha.",
+    "muscleGroup": "Core",
+    "equipment": "Masa własnego ciała"
+  },
+  {
+    "name": "Unoszenie nóg w zwisie",
+    "description": "Ćwiczenie wzmacniające mięśnie brzucha, szczególnie ich dolną część.",
+    "muscleGroup": "Core",
+    "equipment": "Drążek"
+  },
+  {
+    "name": "Skręty tułowia",
+    "description": "Ćwiczenie angażujące mięśnie skośne brzucha.",
+    "muscleGroup": "Core",
+    "equipment": "Masa własnego ciała lub piłka lekarska"
+  },
+  {
+    "name": "Brzuszki rowerowe",
+    "description": "Ćwiczenie dynamiczne angażujące mięśnie proste i skośne brzucha.",
+    "muscleGroup": "Core",
+    "equipment": "Masa własnego ciała"
+  },
+  {
+    "name": "Burpees",
+    "description": "Ćwiczenie ogólnorozwojowe łączące przysiad, podporę i wyskok.",
+    "muscleGroup": "FullBody",
+    "equipment": "Masa własnego ciała"
+  },
+  {
+    "name": "Wspinaczka górska",
+    "description": "Dynamiczne ćwiczenie angażujące całe ciało i mięśnie brzucha.",
+    "muscleGroup": "FullBody",
+    "equipment": "Masa własnego ciała"
+  },
+  {
+    "name": "Pajacyki",
+    "description": "Ćwiczenie ogólnorozwojowe wykorzystywane do rozgrzewki i poprawy kondycji.",
+    "muscleGroup": "FullBody",
+    "equipment": "Masa własnego ciała"
+  },
+  {
+    "name": "Bieganie na bieżni",
+    "description": "Ćwiczenie aerobowe poprawiające wydolność organizmu.",
+    "muscleGroup": "Cardio",
+    "equipment": "Bieżnia"
+  },
+  {
+    "name": "Jazda na rowerze stacjonarnym",
+    "description": "Ćwiczenie cardio poprawiające wydolność układu krążenia.",
+    "muscleGroup": "Cardio",
+    "equipment": "Rower stacjonarny"
+  },
+  {
+    "name": "Wiosłowanie na ergometrze",
+    "description": "Ćwiczenie wytrzymałościowe angażujące wiele grup mięśniowych.",
+    "muscleGroup": "Cardio",
+    "equipment": "Ergometr wioślarski"
+  },
+  {
+    "name": "Skakanie na skakance",
+    "description": "Ćwiczenie cardio poprawiające kondycję i koordynację ruchową.",
+    "muscleGroup": "Cardio",
+    "equipment": "Skakanka"
+  },
+{
+  "name": "Martwy ciąg",
+  "description": "Ćwiczenie wielostawowe angażujące mięśnie prostowniki grzbietu, pośladki oraz mięśnie tylnej części ud. Wzmacnia całe tylne taśmy mięśniowe.",
+  "muscleGroup": "Back",
+  "equipment": "Sztanga"
+},
+{
+  "name": "Plank",
+  "description": "Ćwiczenie izometryczne wzmacniające mięśnie brzucha, mięśnie głębokie tułowia oraz stabilizujące kręgosłup.",
+  "muscleGroup": "Core",
+  "equipment": "Masa własnego ciała"
+},
+{
+  "name": "Podciąganie na drążku",
+  "description": "Ćwiczenie wielostawowe rozwijające mięśnie najszersze grzbietu, bicepsy oraz mięśnie obręczy barkowej.",
+  "muscleGroup": "Back",
+  "equipment": "Drążek"
+},
+{
+  "name": "Przysiad ze sztangą",
+  "description": "Ćwiczenie wielostawowe angażujące mięśnie czworogłowe ud, pośladki oraz mięśnie stabilizujące tułów.",
+  "muscleGroup": "Legs",
+  "equipment": "Sztanga"
+}
+]
