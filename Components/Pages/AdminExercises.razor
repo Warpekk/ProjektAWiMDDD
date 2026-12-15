@@ -1,0 +1,390 @@
+﻿@page "/admin/exercises"
+@rendermode InteractiveServer
+@attribute [Authorize(Roles = "Admin")]
+
+@using System.Text.Json
+@using Microsoft.AspNetCore.Authorization
+@using ProjektAWiMDDD.Dtos
+@using ProjektAWiMDDD.Models.Enums
+@using ProjektAWiMDDD.Services
+@using Microsoft.JSInterop
+
+@inject IJSRuntime JS
+@inject FitnessApiService Api
+@inject IWebHostEnvironment Environment
+
+<PageTitle>Panel administratora</PageTitle>
+
+<h3 class="mb-4">Panel administratora – zarządzanie ćwiczeniami</h3>
+
+@if (!string.IsNullOrEmpty(message))
+{
+    <div class="alert alert-info">@message</div>
+}
+
+@if (loading)
+{
+    <p>Ładowanie danych...</p>
+}
+else
+{
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h4>Gotowe ćwiczenia</h4>
+            <p class="text-muted">
+                Wybierz ćwiczenia z katalogu, aby dodać je do bazy FitPlanner.
+            </p>
+
+            <input class="form-control mb-3"
+                   placeholder="Szukaj gotowego ćwiczenia..."
+                   @bind="catalogSearch" />
+
+            @if (catalogExercises.Count == 0)
+            {
+                <p>Nie znaleziono ćwiczeń w katalogu.</p>
+            }
+            else
+            {
+                @foreach (var item in catalogExercises.Where(x =>
+                    string.IsNullOrWhiteSpace(catalogSearch) ||
+                    x.Name.Contains(catalogSearch, StringComparison.OrdinalIgnoreCase)))
+                {
+                    var alreadyExists = exercises.Any(e =>
+                        e.Name.Equals(item.Name, StringComparison.OrdinalIgnoreCase));
+
+                    <div class="border rounded p-3 mb-2">
+                        <div class="d-flex justify-content-between align-items-start gap-3">
+                            <div>
+                                <strong>@item.Name</strong>
+                                <div class="text-muted small">
+                                    Grupa: @GetMuscleGroupName(item.MuscleGroup)
+                                </div>
+                                <div class="small">@item.Description</div>
+                                <div class="text-muted small">
+                                    Sprzęt: @(item.Equipment ?? "Brak")
+                                </div>
+                            </div>
+
+                            @if (alreadyExists)
+                            {
+                                <span class="badge bg-success">Już w bazie</span>
+                            }
+                            else
+                            {
+                                <button class="btn btn-outline-primary btn-sm"
+                                        @onclick="() => AddCatalogExerciseAsync(item)">
+                                    Dodaj do bazy
+                                </button>
+                            }
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4" id="exercise-form">
+        <div class="card-body">
+            <h4>@(editingId.HasValue ? "Edytuj ćwiczenie" : "Dodaj własne ćwiczenie")</h4>
+
+            @if (editingId.HasValue)
+            {
+                <div class="alert alert-warning">
+                    <strong>Tryb edycji</strong>
+                    <p class="mb-0">
+                        Edytujesz ćwiczenie: <strong>@formModel.Name</strong>.
+                        Po zakończeniu kliknij „Zapisz zmiany”.
+                    </p>
+                </div>
+            }
+
+            <EditForm Model="formModel" OnValidSubmit="SaveExerciseAsync">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+
+                <div class="mb-3">
+                    <label class="form-label">Nazwa ćwiczenia</label>
+                    <InputText class="form-control"
+                               @bind-Value="formModel.Name" />
+                    <ValidationMessage For="() => formModel.Name" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Opis</label>
+                    <InputTextArea class="form-control"
+                                   @bind-Value="formModel.Description" />
+                    <ValidationMessage For="() => formModel.Description" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Grupa mięśniowa</label>
+                    <InputSelect class="form-select"
+                                 @bind-Value="formModel.MuscleGroup">
+                        @foreach (var group in Enum.GetValues<MuscleGroup>())
+                        {
+                            <option value="@group">@GetMuscleGroupName(group.ToString())</option>
+                        }
+                    </InputSelect>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Sprzęt</label>
+                    <InputText class="form-control"
+                               @bind-Value="formModel.Equipment" />
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    @(editingId.HasValue ? "Zapisz zmiany" : "Dodaj ćwiczenie")
+                </button>
+
+                @if (editingId.HasValue)
+                {
+                    <button type="button"
+                            class="btn btn-secondary ms-2"
+                            @onclick="CancelEdit">
+                        Anuluj
+                    </button>
+                }
+            </EditForm>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h4>Ćwiczenia w bazie (@exercises.Count)</h4>
+
+            @if (exercises.Count == 0)
+            {
+                <p>Brak ćwiczeń w bazie.</p>
+            }
+            else
+            {
+                @foreach (var exercise in exercises)
+                {
+                    <div class="border rounded p-3 mb-2">
+                        <div class="d-flex justify-content-between align-items-center gap-3">
+                            <div>
+                                <strong>@exercise.Name</strong>
+                                <div class="text-muted small">
+                                    @GetMuscleGroupName(exercise.MuscleGroup)
+                                </div>
+                                <div class="small">@exercise.Description</div>
+                                <div class="text-muted small">
+                                    Sprzęt: @(exercise.Equipment ?? "Brak")
+                                </div>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button type="button"
+                                        class="btn btn-warning btn-sm"
+                                        @onclick="() => EditExercise(exercise)">
+                                    Edytuj
+                                </button>
+
+                                <button class="btn btn-outline-danger btn-sm"
+                                        @onclick="() => DeleteExerciseAsync(exercise.Id)">
+                                    Usuń
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+}
+
+@code {
+    private List<ExerciseDto> exercises = new();
+    private List<CatalogExercise> catalogExercises = new();
+
+    private ExerciseRequest formModel = new();
+
+    private string catalogSearch = "";
+    private string? message;
+    private bool loading = true;
+    private int? editingId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await LoadExercisesAsync();
+            await LoadCatalogAsync();
+        }
+        catch (Exception ex)
+        {
+            message = $"Nie udało się załadować danych: {ex.Message}";
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+
+    private async Task LoadExercisesAsync()
+    {
+        exercises = await Api.GetExercisesAsync();
+    }
+
+    private async Task LoadCatalogAsync()
+    {
+        var path = Path.Combine(
+            Environment.ContentRootPath,
+            "Data",
+            "SeedData",
+            "exercises.json");
+
+        if (!File.Exists(path))
+        {
+            path = Path.Combine(
+                AppContext.BaseDirectory,
+                "Data",
+                "SeedData",
+                "exercises.json");
+        }
+
+        if (!File.Exists(path))
+        {
+            message = "Nie znaleziono pliku Data/SeedData/exercises.json.";
+            return;
+        }
+
+        await using var stream = File.OpenRead(path);
+
+        catalogExercises =
+            await JsonSerializer.DeserializeAsync<List<CatalogExercise>>(
+                stream,
+                new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true
+                }) ?? new List<CatalogExercise>();
+    }
+
+    private async Task AddCatalogExerciseAsync(CatalogExercise item)
+    {
+        if (!Enum.TryParse<MuscleGroup>(item.MuscleGroup, true, out var group))
+        {
+            message = "Nieprawidłowa grupa mięśniowa: " + item.MuscleGroup;
+            return;
+        }
+
+        var request = new ExerciseRequest
+        {
+            Name = item.Name,
+            Description = item.Description,
+            MuscleGroup = group,
+            Equipment = item.Equipment
+        };
+
+        var success = await Api.CreateExerciseAsync(request);
+
+        if (success)
+        {
+            message = $"Dodano ćwiczenie: {item.Name}";
+            await LoadExercisesAsync();
+        }
+        else
+        {
+            message = "Nie udało się dodać ćwiczenia. Sprawdź uprawnienia administratora.";
+        }
+    }
+
+    private async Task SaveExerciseAsync()
+    {
+        bool success;
+
+        if (editingId.HasValue)
+        {
+            success = await Api.UpdateExerciseAsync(editingId.Value, formModel);
+        }
+        else
+        {
+            success = await Api.CreateExerciseAsync(formModel);
+        }
+
+        if (success)
+        {
+            message = editingId.HasValue
+                ? "Ćwiczenie zostało zaktualizowane."
+                : "Ćwiczenie zostało dodane.";
+
+            CancelEdit();
+            await LoadExercisesAsync();
+        }
+        else
+        {
+            message = "Nie udało się zapisać ćwiczenia.";
+        }
+    }
+
+    private async Task EditExercise(ExerciseDto exercise)
+    {
+        if (!Enum.TryParse<MuscleGroup>(
+            exercise.MuscleGroup,
+            true,
+            out var group))
+        {
+            message = "Nieprawidłowa grupa mięśniowa.";
+            return;
+        }
+
+        editingId = exercise.Id;
+
+        formModel.Name = exercise.Name;
+        formModel.Description = exercise.Description;
+        formModel.MuscleGroup = group;
+        formModel.Equipment = exercise.Equipment;
+
+        message = $"Edytujesz ćwiczenie: {exercise.Name}";
+
+        await JS.InvokeVoidAsync(
+            "eval",
+            "document.getElementById('exercise-form').scrollIntoView({ behavior: 'smooth', block: 'center' })");
+    }
+
+    private void CancelEdit()
+    {
+        editingId = null;
+        formModel = new ExerciseRequest();
+    }
+
+    private async Task DeleteExerciseAsync(int id)
+    {
+        var success = await Api.DeleteExerciseAsync(id);
+
+        if (success)
+        {
+            message = "Ćwiczenie zostało usunięte.";
+            await LoadExercisesAsync();
+        }
+        else
+        {
+            message = "Nie można usunąć ćwiczenia. Być może jest przypisane do planu treningowego.";
+        }
+    }
+
+    private static string GetMuscleGroupName(string? group)
+    {
+        return group switch
+        {
+            "Chest" => "Klatka piersiowa",
+            "Back" => "Plecy",
+            "Legs" => "Nogi",
+            "Shoulders" => "Barki",
+            "Arms" => "Ramiona",
+            "Core" => "Brzuch",
+            "FullBody" => "Całe ciało",
+            "Cardio" => "Cardio",
+            _ => group ?? "Nieznana"
+        };
+    }
+
+    private class CatalogExercise
+    {
+        public string Name { get; set; } = "";
+        public string? Description { get; set; }
+        public string MuscleGroup { get; set; } = "";
+        public string? Equipment { get; set; }
+    }
+}

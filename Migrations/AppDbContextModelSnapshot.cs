@@ -181,42 +181,6 @@ namespace ProjektAWiMDDD.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Exercises");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            Equipment = "Sztanga",
-                            MuscleGroup = 0,
-                            Name = "Wyciskanie sztangi leżąc"
-                        },
-                        new
-                        {
-                            Id = 2,
-                            Equipment = "Sztanga",
-                            MuscleGroup = 2,
-                            Name = "Przysiad ze sztangą"
-                        },
-                        new
-                        {
-                            Id = 3,
-                            Equipment = "Sztanga",
-                            MuscleGroup = 1,
-                            Name = "Martwy ciąg"
-                        },
-                        new
-                        {
-                            Id = 4,
-                            Equipment = "Drążek",
-                            MuscleGroup = 1,
-                            Name = "Podciąganie na drążku"
-                        },
-                        new
-                        {
-                            Id = 5,
-                            MuscleGroup = 5,
-                            Name = "Plank"
-                        });
                 });
 
             modelBuilder.Entity("ProjektAWiMDDD.Models.Goal", b =>

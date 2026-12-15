@@ -1,35 +1,171 @@
 ﻿@inherits LayoutComponentBase
 @using Microsoft.AspNetCore.Components.Authorization
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+<nav class="navbar navbar-expand-lg navbar-dark fit-navbar">
     <div class="container">
-        <a class="navbar-brand" href="/">ProjektAWiMDDD</a>
-        <div class="navbar-nav me-auto">
-            <a class="nav-link" href="/exercises">Baza ćwiczeń</a>
-            <a class="nav-link" href="/training-plans">Plany treningowe</a>
-            <a class="nav-link" href="workout-sessions">Moje treningi</a>
-            <a class="nav-link" href="/workout-session">Rozpocznij trening</a>
-            <a class="nav-link" href="/statistics">Statystyki</a>
-            <a class="nav-link" href="/goals">Cele treningowe</a>
-        </div>
 
-        <div class="navbar-nav ms-auto align-items-center">
-            <AuthorizeView>
-                <Authorized>
-                    <span class="navbar-text text-light me-3">
-                        Witaj, <strong>@context.User.Identity?.Name</strong>
-                    </span>
-                    <a class="btn btn-outline-light btn-sm" href="/logout" data-enhance-nav="false">Wyloguj</a>
-                </Authorized>
-                <NotAuthorized>
-                    <a class="nav-link me-2" href="/login">Logowanie</a>
-                    <a class="btn btn-outline-success btn-sm" href="/register">Rejestracja</a>
-                </NotAuthorized>
-            </AuthorizeView>
+        <!-- LOGO -->
+        <a class="navbar-brand fit-brand" href="/">
+            <span>Fit<span class="brand-accent">Planner</span></span>
+        </a>
+
+        <!-- MENU MOBILNE -->
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#fitNavbar"
+                aria-controls="fitNavbar"
+                aria-expanded="false"
+                aria-label="Otwórz menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="fitNavbar">
+
+            <!-- GRUPY NAWIGACJI -->
+            <div class="navbar-nav fit-menu">
+
+                <!-- BIBLIOTEKA -->
+                <div class="nav-item dropdown">
+                    <button class="nav-link dropdown-toggle"
+                            type="button"
+                            data-bs-toggle="dropdown">
+                        <span class="menu-icon">▤</span>
+                        Biblioteka
+                    </button>
+
+                    <ul class="dropdown-menu fit-dropdown">
+                        <li>
+                            <NavLink class="dropdown-item" href="/exercises">
+                                Baza ćwiczeń
+                            </NavLink>
+                        </li>
+                        <li>
+                            <NavLink class="dropdown-item" href="/training-plans">
+                                Plany treningowe
+                            </NavLink>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- TRENING -->
+                <div class="nav-item dropdown">
+                    <button class="nav-link dropdown-toggle"
+                            type="button"
+                            data-bs-toggle="dropdown">
+                        <span class="menu-icon">◆</span>
+                        Trening
+                    </button>
+
+                    <ul class="dropdown-menu fit-dropdown">
+                        <li>
+                            <NavLink class="dropdown-item"
+                                     href="/workout-session">
+                                Rozpocznij trening
+                            </NavLink>
+                        </li>
+                        <li>
+                            <NavLink class="dropdown-item"
+                                     href="/workout-sessions">
+                                Moje treningi
+                            </NavLink>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- WYNIKI -->
+                <div class="nav-item dropdown">
+                    <button class="nav-link dropdown-toggle"
+                            type="button"
+                            data-bs-toggle="dropdown">
+                        <span class="menu-icon">▥</span>
+                        Wyniki
+                    </button>
+
+                    <ul class="dropdown-menu fit-dropdown">
+                        <li>
+                            <NavLink class="dropdown-item" href="/statistics">
+                                Statystyki
+                            </NavLink>
+                        </li>
+                        <li>
+                            <NavLink class="dropdown-item" href="/goals">
+                                Cele treningowe
+                            </NavLink>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- ADMIN -->
+                <AuthorizeView Roles="Admin">
+                    <Authorized>
+                        <div class="nav-item dropdown">
+                            <button class="nav-link dropdown-toggle admin-menu"
+                                    type="button"
+                                    data-bs-toggle="dropdown">
+                                ⚙ Administracja
+                            </button>
+
+                            <ul class="dropdown-menu fit-dropdown">
+                                <li>
+                                    <NavLink class="dropdown-item"
+                                             href="/admin/exercises">
+                                        Zarządzanie ćwiczeniami
+                                    </NavLink>
+                                </li>
+                            </ul>
+                        </div>
+                    </Authorized>
+                </AuthorizeView>
+
+            </div>
+
+            <!-- KONTO -->
+            <div class="navbar-nav ms-auto fit-account">
+
+                <AuthorizeView>
+                    <Authorized>
+                        <div class="dropdown">
+                            <button class="btn fit-account-button dropdown-toggle"
+                                    type="button"
+                                    data-bs-toggle="dropdown">
+                                <span class="account-icon">●</span>
+                                @context.User.Identity?.Name
+                            </button>
+
+                            <ul class="dropdown-menu dropdown-menu-end fit-dropdown">
+                                <li>
+                                    <span class="dropdown-item-text account-label">
+                                        Zalogowano jako użytkownik
+                                    </span>
+                                </li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li>
+                                    <a class="dropdown-item logout-item"
+                                       href="/logout"
+                                       data-enhance-nav="false">
+                                        Wyloguj się
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </Authorized>
+
+                    <NotAuthorized>
+                        <NavLink class="nav-link login-link" href="/login">
+                            Logowanie
+                        </NavLink>
+
+                        <a class="btn fit-register" href="/register">
+                            Rejestracja
+                        </a>
+                    </NotAuthorized>
+                </AuthorizeView>
+
+            </div>
         </div>
     </div>
 </nav>
 
-<main class="container">
+<main class="container fit-main">
     @Body
 </main>

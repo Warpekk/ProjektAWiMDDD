@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ProjektAWiMDDD.Data;
@@ -13,7 +14,7 @@ namespace ProjektAWiMDDD.Controllers
     [Route("api/[controller]")]
     public class ExercisesController(AppDbContext db) : ControllerBase
     {
-        // GET
+        // GET - przeglądanie ćwiczeń
         [HttpGet]
         public async Task<IEnumerable<ExerciseDto>> Get(
             [FromQuery] string? search,
@@ -37,7 +38,7 @@ namespace ProjektAWiMDDD.Controllers
                 .ToListAsync();
         }
 
-        // GET/{id}
+        // GET/{id} - szczegóły ćwiczenia
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(int id)
         {
@@ -57,7 +58,8 @@ namespace ProjektAWiMDDD.Controllers
             return Ok(exercise);
         }
 
-        // POST 
+        // POST - tylko Admin
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<IActionResult> Create(ExerciseRequest request)
         {
@@ -83,7 +85,8 @@ namespace ProjektAWiMDDD.Controllers
                     exercise.Equipment));
         }
 
-        // PUT/{id}
+        // PUT/{id} - tylko Admin
+        [Authorize(Roles = "Admin")]
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(int id, ExerciseRequest request)
         {
@@ -107,7 +110,8 @@ namespace ProjektAWiMDDD.Controllers
             });
         }
 
-        // DELETE/{id} 
+        // DELETE/{id} - tylko Admin
+        [Authorize(Roles = "Admin")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {

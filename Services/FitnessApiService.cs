@@ -148,4 +148,23 @@ public class FitnessApiService(HttpClient http)
         var response = await http.DeleteAsync($"api/goals/{id}");
         return response.IsSuccessStatusCode;
     }
+
+    public async Task<bool> CreateExerciseAsync(ExerciseRequest request)
+    {
+        var response = await http.PostAsJsonAsync("api/exercises", request);
+        return response.IsSuccessStatusCode;
+    }
+
+    public async Task<bool> UpdateExerciseAsync(int id, ExerciseRequest request)
+    {
+        var response = await http.PutAsJsonAsync($"api/exercises/{id}", request);
+        return response.IsSuccessStatusCode;
+    }
+
+    public async Task<bool> DeleteExerciseAsync(int id)
+    {
+        var response = await http.DeleteAsync($"api/exercises/{id}");
+        return response.IsSuccessStatusCode;
+    }
+
 }
